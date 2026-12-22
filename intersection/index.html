@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>SmartFlow • Intersection monitor</title>
+  <link rel="stylesheet" href="styles.css" />
+  <body>
+    <main>
+      <article>
+        <canvas id="a" aria-label="Adaptive junction"></canvas>
+        <div class="phase"><b>ML + RL</b><em id="ap"></em></div>
+        <div id="am"></div>
+      </article>
+      <article>
+        <canvas id="f" aria-label="Fixed junction"></canvas>
+        <div class="phase"><b>Fixed</b><em id="fp"></em></div>
+        <div id="fm"></div>
+      </article>
+    </main>
+    <header>
+      <h1>
+        <svg
+          viewBox="0 0 32 32"
+          width="29"
+          fill="none"
+          stroke="#66edff"
+          stroke-width="2.5"
+        >
+          <path d="M1 11h10V1M21 1v10h10M1 21h10v10M21 31V21h10" />
+          <circle cx="16" cy="16" r="3" />
+        </svg>
+        SmartFlow <button id="inspect">Agent lab ↗</button>
+      </h1>
+      <h2>Intersection monitor</h2>
+      <div id="clock"></div>
+    </header>
+    <div class="switch">
+      <button id="single">ML + RL</button><button id="compare">Compare</button
+      ><button id="home" title="Reset camera">Reset view</button>
+    </div>
+    <div id="dispatchInfo"></div>
+    <footer>
+      <div class="charts">
+        <div>
+          <h3>Queue length <small>vehicles</small></h3>
+          <svg id="line" viewBox="0 0 320 74" preserveAspectRatio="none"></svg>
+        </div>
+        <div>
+          <h3>Approach demand <small>now</small></h3>
+          <div id="bars"></div>
+        </div>
+        <div>
+          <h3>Vehicles cleared <small>total</small></h3>
+          <svg id="flow" viewBox="0 0 320 74" preserveAspectRatio="none"></svg>
+        </div>
+        <div class="key">
+          <h3>Live comparison</h3>
+          <div><i></i> ML + RL <i></i> Fixed</div>
+          <p id="note"></p>
+        </div>
+      </div>
+      <div class="tools">
+        <button id="pause">Pause</button><button id="speed"></button
+        ><button id="reset">Reset</button
+        ><label
+          >Volume
+          <input
+            id="volume"
+            type="range"
+            min=".2"
+            max="5"
+            value="1.8"
+            step=".2" /><b id="rate"></b
+        ></label>
+        <select id="road" aria-label="Road">
+          <option>North</option>
+          <option>East</option>
+          <option>South</option>
+          <option>West</option>
+        </select>
+        <button id="surge">Add 5 cars</button><button id="block"></button
+        ><output id="ped"
+          ><svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2.3"
+          >
+            <circle cx="14" cy="3.5" r="1.7" fill="currentColor" />
+            <path
+              d="M5 12L8 8L13 7L16 11L20 12M13 7L11 14L16 17L17 22M11 14L8 19L4 21"
+            /></svg
+          ><span id="pedLabel" aria-live="polite"
+            >Pedestrians · Auto</span
+          ></output
+        >
+      </div>
+    </footer>
+    <script src="city.js"></script>
+    <dialog id="lab">
+<button id="closeLab">Close ×</button><small>SMARTFLOW / Q-LEARNING</small>
+<h3>Traffic signal agent</h3>
+<div class="training"><button id="learn">Start live training</button><button id="restore">Restore trained agent</button><button id="fast">Run at 4×</button></div>
+<p><span id="dbState"></span> &nbsp; <a style="color:#64ebbe" id="downloadLog" hidden href="/api/history.csv">Download history CSV</a></p><p id="learnState"></p>
+<div class="rewardBox"><small>LAST COMPLETED DECISION</small><div id="rewardValue"></div><p id="feedback"></p><div id="trace"></div></div>
+<h3 id="decision"></h3><p id="evidence"></p>
+<h4>1 · Predict how many cars can enter</h4><div id="predictions"></div>
+<p id="predictionText"></p>
+<h4>2 · Choose how long to stay green</h4>
+<div id="choices"></div><p id="explain"></p>
+<details><summary>How did it learn?</summary>
+<p>First, 24 decision trees learned to predict how many vehicles would enter during each green time from 12,000 synthetic queues. On 3,000 unseen queues, the average absolute error was 0.251 vehicles per prediction.</p>
+<p>The agent trained on 240 two-minute runs of this simulator. It tried different green times, measured stopped time and the longest queue against fixed signals, and updated its scores. Both simulations received the same arrivals.</p>
+<p>Reward = (stopped vehicle-seconds saved + 0.5 × longest-queue vehicle-seconds saved) ÷ 10. A negative reward means the combined cost was higher than fixed timing during that interval.</p>
+<p>Rules choose the busiest eligible approach, protect pedestrian crossings and prioritize ambulances. The learned duration is the initial plan. A green with no competing traffic may extend to 12 seconds.</p></details>
+<hr><label>Saved simulation trials <select id="trial"><option value=".4">0.4× volume</option><option value=".8">0.8× volume</option><option value="1.8" selected>1.8× volume</option></select></label>
+<table><thead><tr><th>Controller</th><th>Passed</th><th>Wait / arrival</th><th>Peak queue</th></tr></thead><tbody id="trials"></tbody></table>
+<p>Means across ten matched three-minute runs per volume. Trial wait includes cars still queued at the end. The live dashboard averages only completed cars. Compare ML only with ML + RL to see the effect of the added decision step. These simulated results do not establish real-world performance.</p>
+</dialog>
+<script src="forest.js"></script><script src="predict.js"></script><script src="qtable.js"></script><script src="policy.js"></script><script src="results.js"></script><script src="storage.js"></script><script src="simulation.js"></script><script src="lab.js"></script>
+  </body>
+</html>
